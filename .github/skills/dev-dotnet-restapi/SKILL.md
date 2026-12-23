@@ -76,3 +76,12 @@ Example structure:
     └── docker-compose.yml (services: api, db)
 ```
 
+## Command line to run the API and tests
+- Format code: `dotnet format`
+- Linters: `dotnet format --verify-no-changes`
+- Build the API: `dotnet build src/<ProjectName>.Api/<ProjectName>.Api.csproj`
+- Run the API: `dotnet run --project src/<ProjectName>.Api/<ProjectName>.Api.csproj`
+- Run unit tests: `dotnet test tests/<ProjectName>.Api.Tests/Unit`
+- Run integration tests: `dotnet test tests/<ProjectName>.Api.Tests/Integration`
+- Run security tests: `dotnet test tests/<ProjectName>.Api.Tests/Security`
+
