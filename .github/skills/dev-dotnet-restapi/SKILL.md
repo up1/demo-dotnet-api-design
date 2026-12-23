@@ -40,8 +40,7 @@ Look for conflicts and gaps: spec and requirement disagree, a rule has no error 
 - AutoMapper for object mapping
 - Swagger for HTML API documentation
 - Validation with FluentValidation
-- JWT for authentication and authorization
-- IdentityServer or similar for managing authentication and authorization
+- JWT for authentication and authorization (using bearer tokens and stateless tokens)
 - FluentAssertions for assertions
 - Moq for mocking dependencies
 
