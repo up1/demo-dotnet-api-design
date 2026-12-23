@@ -76,6 +76,7 @@
 | id          | UUID    | Primary key                  |
 | user_id     | UUID    | Foreign key to Users table   |
 | login_time  | DateTime| Not null                     |
+| status      | String  | Not null, values: success, failure |
 | ip_address  | String  |                             |
 | created_at  | DateTime| Not null                     |
 | updated_at  | DateTime| Not null                     |
