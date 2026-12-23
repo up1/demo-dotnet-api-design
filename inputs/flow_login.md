@@ -15,10 +15,11 @@
 
 ## Input validation in table format
 
-| Field    | Validation Rule          | Error message |
-|----------|-------------------------|---------------|
-| username | Required, min length 3  | Invalid username |
-| password | Required, min length 6  | Invalid password |
+| Field    | Validation Rule          | Error code |Error message | 
+|----------|-------------------------|---------------|----------------|
+| username | Required, min length 3  | 400 | Invalid username |
+| password | Required, min length 6  | 400 | Invalid password |
+| username or password | Wrong username or password | 401 | Invalid username or password |
 
 ## API spec
 
@@ -46,6 +47,12 @@
 ```
 {
     "error": "error_message from input validation"
+}
+```
+- Response 401
+```
+{
+    "error": "Unauthorized"
 }
 ```
 
