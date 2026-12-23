@@ -19,7 +19,13 @@
 |----------|-------------------------|---------------|----------------|
 | username | Required, min length 3  | 400 | Invalid username |
 | password | Required, min length 6  | 400 | Invalid password |
-| username or password | Wrong username or password | 401 | Invalid username or password |
+
+## Business Rules
+- Username must be unique.
+- Password must be stored securely using bcrypt hashing.
+- JWT token must be generated for successful authentication.
+- Login activity must be logged with status (success or failure) and IP address.
+- API must return appropriate error codes for input validation, unauthorized access, and internal server errors.
 
 ## API spec
 
