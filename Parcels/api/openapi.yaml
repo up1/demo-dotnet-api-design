@@ -1,0 +1,207 @@
+openapi: 3.1.0
+info:
+  title: Parcels API
+  version: 1.0.0
+  description: Search parcels by parcel number and cadastre map number.
+
+servers:
+  - url: /
+
+security:
+  - bearerAuth: []
+
+paths:
+  /api/parcels/search:
+    post:
+      operationId: searchParcels
+      summary: Search parcels
+      description: >
+        Exact, case-sensitive match on both criteria. Results are ordered by parcel id.
+        A search without matches returns an empty list. Request bodies are limited to 16 KiB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+            example:
+              page: 1
+              pageSize: 20
+              queryParams:
+                parcel_no: '1001'
+                cadastremap_no: 5136-I-1234
+              fields_to_return: [cadastremapno, ownername, location, parcel_info]
+      responses:
+        '200':
+          description: Matching parcels. Each item holds only the requested fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '413':
+          $ref: '#/components/responses/Problem'
+        '415':
+          $ref: '#/components/responses/Problem'
+        '429':
+          description: Rate limit exceeded.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+        '504':
+          $ref: '#/components/responses/Problem'
+
+  /health:
+    get:
+      operationId: health
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: The process is running.
+          content:
+            text/plain:
+              schema:
+                type: string
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Problem:
+      description: >
+        Error. `code` is one of VALIDATION_ERROR (400), UNAUTHORIZED (401), PAYLOAD_TOO_LARGE (413),
+        UNSUPPORTED_MEDIA_TYPE (415), INTERNAL_ERROR (500), TIMEOUT (504).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    SearchRequest:
+      type: object
+      additionalProperties: false
+      required: [queryParams, fields_to_return]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          default: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        queryParams:
+          $ref: '#/components/schemas/SearchCriteria'
+        fields_to_return:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items:
+            type: string
+            enum: [cadastremapno, ownername, location, parcel_info]
+
+    SearchCriteria:
+      type: object
+      additionalProperties: false
+      required: [parcel_no, cadastremap_no]
+      properties:
+        parcel_no:
+          $ref: '#/components/schemas/SearchValue'
+        cadastremap_no:
+          $ref: '#/components/schemas/SearchValue'
+
+    SearchValue:
+      description: Not blank, no control characters.
+      type: string
+      minLength: 1
+      maxLength: 50
+      # Whitespace is listed and the end is a lookahead because `\s` and `$` differ between regex engines.
+      pattern: '^[^\u0000-\u001F\u007F-\u009F]*[^\u0000-\u0020\u007F-\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000][^\u0000-\u001F\u007F-\u009F]*(?![\s\S])'
+
+    SearchResponse:
+      type: object
+      additionalProperties: false
+      required: [page, pageSize, searchCriteria, items]
+      properties:
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        searchCriteria:
+          $ref: '#/components/schemas/SearchCriteria'
+        items:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ParcelItem'
+
+    ParcelItem:
+      type: object
+      additionalProperties: false
+      properties:
+        cadastremapno:
+          type: [string, 'null']
+        ownername:
+          type: [string, 'null']
+        location:
+          description: Centroid in WGS84. Null when the geometry is missing or unusable.
+          type: [object, 'null']
+          additionalProperties: false
+          required: [lat, lng]
+          properties:
+            lat:
+              type: string
+            lng:
+              type: string
+        parcel_info:
+          type: object
+          additionalProperties: false
+          required: [area, district, 'no']
+          properties:
+            area:
+              type: [string, 'null']
+            district:
+              type: [string, 'null']
+            'no':
+              type: [string, 'null']
+
+    Problem:
+      type: object
+      required: [title, status, code]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        code:
+          type: string
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+        traceId:
+          type: string
