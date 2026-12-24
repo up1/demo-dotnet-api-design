@@ -63,8 +63,8 @@
 |----------------|----------------|
 | cadastremapno | cadastremapno |
 | ownername | owner_check |
-| location.lat | geom (extract latitude) |
-| location.lng | geom (extract longitude) |
+| location.lat | geom (extract latitude with centroid) |
+| location.lng | geom (extract longitude with centroid) |
 | parcel_info.area | area |
 | parcel_info.district | district |
 | parcel_info.no | parcelno |
