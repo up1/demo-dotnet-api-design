@@ -58,14 +58,16 @@
 }
 ```
 
-## Mapping response with database columns
-- cadastremapno -> cadastremapno
-- ownername -> owner_check
-- location.lat -> geom (extract latitude)
-- location.lng -> geom (extract longitude)
-- parcel_info.area -> area
-- parcel_info.district -> district
-- parcel_info.no -> parcelno
+## Mapping response with database columns in table format
+| Response Field | Database Column |
+|----------------|----------------|
+| cadastremapno | cadastremapno |
+| ownername | owner_check |
+| location.lat | geom (extract latitude) |
+| location.lng | geom (extract longitude) |
+| parcel_info.area | area |
+| parcel_info.district | district |
+| parcel_info.no | parcelno |
 
 ## Database
 
