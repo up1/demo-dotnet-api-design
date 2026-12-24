@@ -1,4 +1,5 @@
 # API :: Search Parcel
+project=parcels
 
 ## System flow
 1. User sends a search request of API `/api/parcels/search` with parcel number and cadastre map number.
