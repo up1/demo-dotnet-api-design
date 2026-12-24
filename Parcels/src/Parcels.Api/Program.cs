@@ -14,6 +14,7 @@ builder.Services.AddApiControllers();
 builder.Services.AddApiSecurity();
 builder.Services.AddParcelSearch();
 builder.Services.AddHealthChecks();
+builder.Services.AddApiTelemetry(builder.Configuration);
 
 var app = builder.Build();
 

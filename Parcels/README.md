@@ -53,6 +53,12 @@ curl -i http://localhost:8080/api/parcels/search -H 'Content-Type: application/j
 curl -i http://localhost:8080/health
 ```
 
+## Distributed tracing (OpenTelemetry + Jaeger)
+
+`docker compose` also starts Jaeger. The API exports traces over OTLP/gRPC (`jaeger:4317`) when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (compose sets it). Spans cover each HTTP request (`/health` is excluded) and every Npgsql/EF Core database call, including the SQL text.
+
+Open the UI at <http://localhost:16686> (override with `JAEGER_UI_PORT`) and pick the `parcels-api` service. Without the env var, tracing is off.
+
 ## Test
 
 Integration, security and contract tests start PostgreSQL in Docker (Testcontainers).
