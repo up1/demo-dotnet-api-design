@@ -34,6 +34,12 @@
 - Response 200
 ```json
 {
+    page": 1,
+    "pageSize": 20,
+    "searchCriteria": {
+        "parcel_no": "value1",
+        "cadastremap_no": "value2"
+    },
     "items": [
         {
             "cadastremapno": "value",
@@ -49,7 +55,6 @@
             }
         }
     ]
-
 }
 ```
 
