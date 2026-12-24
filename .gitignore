@@ -6,3 +6,5 @@
 **/*.db-wal
 .DS_Store
 .env
+load_testing/results/*
+!load_testing/results/.gitkeep

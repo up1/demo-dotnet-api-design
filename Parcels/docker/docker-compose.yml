@@ -26,10 +26,39 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ConnectionStrings__Parcels: "Host=db;Database=parcels;Username=parcels;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD};Maximum Pool Size=50"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      # Per-user limit. Raise it for load tests (see load_testing/README.md).
+      RateLimiting__PermitsPerMinute: ${RATE_LIMIT_PER_MINUTE:-60}
     ports:
       - "127.0.0.1:${API_PORT:-8080}:8080"
     depends_on:
       db:
+        condition: service_healthy
+    healthcheck:
+      # The aspnet image has no curl/wget, so open a TCP connection with bash.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Load test: docker compose -f docker/docker-compose.yml --profile loadtest run --rm k6
+  k6:
+    profiles: ["loadtest"]
+    image: grafana/k6:latest
+    command: run /scripts/search_parcels.js
+    environment:
+      BASE_URL: http://api:8080
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY}
+      TOTAL_REQUESTS: ${TOTAL_REQUESTS:-500000}
+      DURATION: ${DURATION:-1m}
+      USERS: ${USERS:-5000}
+      PRE_VUS: ${PRE_VUS:-2000}
+      MAX_VUS: ${MAX_VUS:-10000}
+      P95_MS: ${P95_MS:-500}
+    volumes:
+      - ../../load_testing:/scripts:ro
+      - ../../load_testing/results:/results
+    depends_on:
+      api:
         condition: service_healthy
 
 volumes:
